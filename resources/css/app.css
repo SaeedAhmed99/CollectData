@@ -1,0 +1,306 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   الأساسيات
+   ========================================================================== */
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply font-sans text-navy-900 antialiased;
+        font-feature-settings: 'kern' 1;
+    }
+
+    /*
+      الحقول اللاتينية فقط تُجبر على LTR.
+      ملاحظة: input[type=date] مستثنى عن قصد — إجبارُه على LTR يعكس
+      نصّ العنصر النائب العربي (يوم/شهر/سنة) فيظهر مقلوباً.
+      الأرقام محارف قوية الاتجاه، فتُعرض صحيحة داخل حقل RTL دون تدخّل.
+    */
+    input[type='email'],
+    input[type='password'],
+    input[type='number'] {
+        direction: ltr;
+        text-align: right;
+    }
+
+    /* إخفاء أسهم حقول الأرقام */
+    input[type='number']::-webkit-outer-spin-button,
+    input[type='number']::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type='number'] {
+        -moz-appearance: textfield;
+    }
+
+    /* شريط تمرير أنيق */
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+        @apply bg-navy-50;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        @apply rounded-full bg-navy-200;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        @apply bg-navy-300;
+    }
+
+    :focus-visible {
+        @apply outline-none ring-2 ring-gold-400 ring-offset-2;
+    }
+
+    /* يمنع ظهور عناصر Alpine قبل تهيئتها */
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   المكوّنات
+   ========================================================================== */
+@layer components {
+    /* ---------- الحقول ---------- */
+    .form-label {
+        @apply mb-1.5 block text-sm font-semibold text-navy-800;
+    }
+
+    .form-input {
+        @apply block w-full rounded-lg border-navy-200 bg-white px-3.5 py-2.5 text-sm text-navy-900
+               shadow-sm transition placeholder:text-navy-300
+               focus:border-gold-400 focus:ring-2 focus:ring-gold-400/30;
+    }
+
+    .form-input-error {
+        @apply border-red-400 focus:border-red-500 focus:ring-red-400/30;
+    }
+
+    .form-select {
+        @apply block w-full rounded-lg border-navy-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-navy-900
+               shadow-sm transition focus:border-gold-400 focus:ring-2 focus:ring-gold-400/30;
+        background-position: left 0.65rem center;
+    }
+
+    /*
+      حقل التاريخ:
+      Chromium يعرض العنصر النائب العربي لـ input[type=date] معكوس الحروف
+      (يوم/شهر/سنة تظهر "موي/رهش/ةنس") ولا يتأثر بـ dir ولا بـ direction.
+      لذلك نُخفي نصّه الأصلي عند الفراغ ونضع عنصراً نائباً عربياً سليماً،
+      ونُعيد إظهار النص الأصلي عند وجود قيمة أو عند التركيز.
+    */
+    .date-field {
+        @apply relative;
+    }
+
+    .date-field input::-webkit-datetime-edit {
+        color: transparent;
+    }
+
+    .date-field input.has-value::-webkit-datetime-edit,
+    .date-field input:focus::-webkit-datetime-edit {
+        color: inherit;
+    }
+
+    .date-field__placeholder {
+        @apply pointer-events-none absolute top-1/2 -translate-y-1/2 text-sm text-navy-300;
+        inset-inline-start: 0.9rem;
+    }
+
+    .form-error {
+        @apply mt-1.5 flex items-start gap-1 text-xs font-medium text-red-600;
+    }
+
+    .form-hint {
+        @apply mt-1.5 text-xs text-navy-400;
+    }
+
+    /* ---------- الأزرار ---------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5
+               text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply btn bg-navy-800 text-white shadow-sm hover:bg-navy-900 active:scale-[.98];
+    }
+
+    .btn-gold {
+        @apply btn bg-gold-500 text-navy-950 shadow-sm hover:bg-gold-400 active:scale-[.98];
+    }
+
+    .btn-outline {
+        @apply btn border border-navy-200 bg-white text-navy-700 hover:border-navy-300 hover:bg-navy-50;
+    }
+
+    .btn-danger {
+        @apply btn bg-red-600 text-white shadow-sm hover:bg-red-700 active:scale-[.98];
+    }
+
+    .btn-ghost {
+        @apply btn text-navy-600 hover:bg-navy-100 hover:text-navy-900;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    /* أزرار أيقونات عمود الإجراءات */
+    .btn-icon {
+        @apply inline-flex h-8 w-8 items-center justify-center rounded-lg border transition;
+    }
+
+    .btn-icon-view {
+        @apply btn-icon border-navy-200 bg-white text-navy-600 hover:border-navy-400 hover:bg-navy-50 hover:text-navy-900;
+    }
+
+    .btn-icon-edit {
+        @apply btn-icon border-gold-200 bg-gold-50 text-gold-700 hover:border-gold-400 hover:bg-gold-100;
+    }
+
+    .btn-icon-print {
+        @apply btn-icon border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-400 hover:bg-emerald-100;
+    }
+
+    .btn-icon-delete {
+        @apply btn-icon border-red-200 bg-red-50 text-red-600 hover:border-red-400 hover:bg-red-100;
+    }
+
+    /* ---------- البطاقات ---------- */
+    .card {
+        @apply rounded-xl2 border border-navy-100 bg-white shadow-card;
+    }
+
+    .card-header {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-navy-100 px-5 py-4;
+    }
+
+    .card-title {
+        @apply flex items-center gap-2.5 text-base font-bold text-navy-900;
+    }
+
+    .card-body {
+        @apply p-5;
+    }
+
+    /* ---------- الشارات ---------- */
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+
+    .badge-navy {
+        @apply badge bg-navy-100 text-navy-700;
+    }
+
+    .badge-gold {
+        @apply badge bg-gold-100 text-gold-800;
+    }
+
+    .badge-green {
+        @apply badge bg-emerald-100 text-emerald-700;
+    }
+
+    .badge-gray {
+        @apply badge bg-navy-50 text-navy-500;
+    }
+
+    /* ---------- الجداول ---------- */
+    .data-table {
+        @apply w-full border-collapse text-right text-sm;
+    }
+
+    .data-table thead th {
+        @apply whitespace-nowrap border-b border-navy-100 bg-navy-50/70 px-4 py-3
+               text-xs font-bold tracking-wide text-navy-600;
+    }
+
+    .data-table tbody td {
+        @apply border-b border-navy-50 px-4 py-3 align-middle text-navy-800;
+    }
+
+    .data-table tbody tr:hover {
+        @apply bg-gold-50/40;
+    }
+
+    /* ---------- عناوين أقسام الفورم ---------- */
+    .section-title {
+        @apply flex items-center gap-3 border-b border-navy-100 pb-3 text-base font-bold text-navy-900;
+    }
+
+    .section-number {
+        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy-800 text-sm font-bold text-white;
+    }
+
+    /* ---------- روابط السايدبار ---------- */
+    .sidebar-link {
+        @apply flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-semibold
+               text-navy-200 transition hover:bg-white/10 hover:text-white;
+    }
+
+    .sidebar-link-active {
+        @apply bg-gold-500 text-navy-950 shadow-sm hover:bg-gold-400 hover:text-navy-950;
+    }
+}
+
+/* ==========================================================================
+   زخرفة عربية
+   ========================================================================== */
+@layer utilities {
+    .bg-arabesque {
+        background-color: #132339;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23c9a961' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z'/%3E%3Cpath d='M30 15 L45 30 L30 45 L15 30 Z'/%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .bg-arabesque-light {
+        background-color: #faf9f6;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23132339' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M24 0 L48 24 L24 48 L0 24 Z'/%3E%3Cpath d='M24 12 L36 24 L24 36 L12 24 Z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .divider-gold {
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #c9a961 20%, #dcaa38 50%, #c9a961 80%, transparent);
+    }
+}
+
+/* ==========================================================================
+   الطباعة
+   ========================================================================== */
+@media print {
+    .no-print,
+    .no-print * {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .print-page {
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    table {
+        page-break-inside: auto;
+    }
+
+    tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+}
